@@ -20,8 +20,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"],
-      "@kobizo/shared/*": ["../shared/*"]
+      "@/*": ["./*"],
+      "@kobizo/shared": ["../shared"]
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
