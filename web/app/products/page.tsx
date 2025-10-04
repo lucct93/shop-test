@@ -43,7 +43,7 @@ export default async function ProductsPage({
   const { data: products, meta } = await getProducts(searchParams);
   const currentPage = parseInt(searchParams.page || '1');
   const totalPages = Math.ceil(
-    (meta.filter_count || 0) / parseInt(searchParams.limit || '10')
+    (meta?.filter_count || 0) / parseInt(searchParams.limit || '10')
   );
 
   return (

@@ -5,7 +5,7 @@ export default function ProductCard({ product }: { product: Product }) {
     <div className="border rounded-lg p-6 hover:shadow-lg transition">
       <h3 className="text-xl font-semibold mb-2">{product.name}</h3>
       <p className="text-2xl font-bold text-blue-600 mb-3">
-        ${product.price.toFixed(2)}
+        ${Number(product.price).toFixed(2)}
       </p>
       <p className="text-gray-600 mb-4 line-clamp-3">{product.description}</p>
       <div className="flex items-center justify-between">
