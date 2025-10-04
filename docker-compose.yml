@@ -49,6 +49,56 @@ services:
     volumes:
       - directus_uploads:/directus/uploads
       - directus_extensions:/directus/extensions
+  seed:
+    image: curlimages/curl:latest
+    container_name: kobizo-seed
+    depends_on:
+      - directus
+    volumes:
+      - ./directus/seed.sh:/seed.sh:ro
+    command: sh /seed.sh
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: kobizo-api
+    restart: unless-stopped
+    ports:
+      - '4000:4000'
+    depends_on:
+      directus:
+        condition: service_started
+    environment:
+      NODE_ENV: production
+      API_PORT: 4000
+      DIRECTUS_URL: http://directus:8055
+      DIRECTUS_ADMIN_EMAIL: admin@kobizo.de
+      DIRECTUS_ADMIN_PASSWORD: kobizo2025
+      JWT_SECRET: your-jwt-secret-change-in-production-min-32-chars
+      DB_CLIENT: pg
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: directus
+      DB_USER: directus
+      DB_PASSWORD: directus
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    container_name: kobizo-web
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      INTERNAL_API_URL: http://api:4000
 
 volumes:
   db_data:

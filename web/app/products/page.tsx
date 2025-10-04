@@ -2,7 +2,10 @@ import { Product } from '@kobizo/shared';
 import ProductCard from '@/components/ProductCard';
 import ProductFilters from '@/components/ProductFilters';
 
-const API_URL = process.env.API_URL || 'http://localhost:4000';
+const API_URL =
+  process.env.INTERNAL_API_URL ||
+  process.env.API_URL ||
+  'http://localhost:4000';
 
 async function getProducts(searchParams: {
   page?: string;

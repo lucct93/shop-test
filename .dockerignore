@@ -1,0 +1,17 @@
+node_modules
+.next
+dist
+*.log
+.env
+.env.*
+!.env.example
+.git
+.github
+*.md
+docs
+*.pdf
+*.txt
+coverage
+.claude
+.vscode
+.idea

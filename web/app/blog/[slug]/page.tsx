@@ -1,6 +1,9 @@
 import { BlogPost } from '@kobizo/shared';
 
-const API_URL = process.env.API_URL || 'http://localhost:4000';
+const API_URL =
+  process.env.INTERNAL_API_URL ||
+  process.env.API_URL ||
+  'http://localhost:4000';
 
 async function getBlogPost(slug: string) {
   const res = await fetch(`${API_URL}/api/v1/blog/${slug}`, {
@@ -33,6 +36,9 @@ async function getAllBlogSlugs() {
 }
 
 export async function generateStaticParams() {
+  if (process.env.SKIP_BUILD_STATIC_GENERATION) {
+    return [];
+  }
   const slugs = await getAllBlogSlugs();
   return slugs.map((slug: string) => ({ slug }));
 }

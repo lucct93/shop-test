@@ -4,15 +4,14 @@ import { useCartStore } from '@/lib/store';
 import { useEffect, useState } from 'react';
 
 export default function CartCount() {
-  const [mounted, setMounted] = useState(false);
-  const getTotalItems = useCartStore((state) => state.getTotalItems);
-  const totalItems = getTotalItems();
+  const [totalItems, setTotalItems] = useState(0);
+  const items = useCartStore((state) => state.items);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
+    // Only update on client side to avoid hydration mismatch
+    const total = items.reduce((sum, item) => sum + item.quantity, 0);
+    setTotalItems(total);
+  }, [items]);
 
   return (
     <a href="/cart" className="relative hover:text-gray-300">

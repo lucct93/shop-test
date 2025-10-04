@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import CartCount from './CartCount';
+import { useCartStore } from '@/lib/store';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
 export default function Header() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [loading, setLoading] = useState(true);
+  const clearCart = useCartStore((state) => state.clearCart);
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -26,15 +28,13 @@ export default function Header() {
   }, []);
 
   const handleLogout = async () => {
-    try {
-      await fetch(`${API_URL}/auth/logout`, {
-        method: 'POST',
-        credentials: 'include',
-      });
-      window.location.href = '/';
-    } catch (err) {
-      console.error('Logout failed:', err);
-    }
+    await fetch(`${API_URL}/auth/logout`, {
+      method: 'POST',
+      credentials: 'include',
+    }).catch((err) => console.error('Logout API failed:', err));
+    clearCart();
+    localStorage.removeItem('cart-storage');
+    window.location.href = '/';
   };
 
   return (
