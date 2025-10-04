@@ -1,0 +1,80 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import CartCount from './CartCount';
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+
+export default function Header() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const res = await fetch(`${API_URL}/auth/me`, {
+          credentials: 'include',
+        });
+        setIsAuthenticated(res.ok);
+      } catch {
+        setIsAuthenticated(false);
+      } finally {
+        setLoading(false);
+      }
+    };
+    checkAuth();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      await fetch(`${API_URL}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+      window.location.href = '/';
+    } catch (err) {
+      console.error('Logout failed:', err);
+    }
+  };
+
+  return (
+    <header className="bg-gray-900 text-white">
+      <nav className="container mx-auto px-4 py-4">
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-bold">Kobizo</h1>
+          <div className="flex gap-6 items-center">
+            <a href="/" className="hover:text-gray-300">
+              Home
+            </a>
+            <a href="/products" className="hover:text-gray-300">
+              Products
+            </a>
+            <a href="/blog" className="hover:text-gray-300">
+              Blog
+            </a>
+            <CartCount />
+            {!loading && (
+              <>
+                {isAuthenticated ? (
+                  <button
+                    onClick={handleLogout}
+                    className="px-4 py-2 bg-red-600 rounded hover:bg-red-700"
+                  >
+                    Logout
+                  </button>
+                ) : (
+                  <a
+                    href="/login"
+                    className="px-4 py-2 bg-blue-600 rounded hover:bg-blue-700"
+                  >
+                    Login
+                  </a>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      </nav>
+    </header>
+  );
+}

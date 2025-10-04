@@ -113,3 +113,25 @@ export const logout = (_req: Request, res: Response): void => {
   res.clearCookie('token');
   res.json({ message: 'Logout successful' });
 };
+
+export const me = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const token = req.cookies.token;
+    if (!token) {
+      sendError(res, 401, 'UNAUTHORIZED', 'Not authenticated');
+      return;
+    }
+
+    const { verifyToken } = await import('../utils/jwt');
+    const payload = verifyToken(token);
+
+    res.json({
+      user: {
+        userId: payload.userId,
+        email: payload.email,
+      },
+    });
+  } catch (error) {
+    sendError(res, 401, 'INVALID_TOKEN', 'Invalid or expired token');
+  }
+};
