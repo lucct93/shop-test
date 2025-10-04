@@ -7,6 +7,7 @@ import rateLimit from 'express-rate-limit';
 import authRoutes from './auth/routes';
 import productsRoutes from './products/routes';
 import checkoutRoutes from './checkout/routes';
+import blogRoutes from './blog/routes';
 import { config } from './config';
 
 const app = express();
@@ -35,6 +36,7 @@ app.get('/health', (_req, res) => {
 app.use('/auth', authRoutes);
 app.use('/api/v1/products', productsRoutes);
 app.use('/api/v1/checkout', checkoutRoutes);
+app.use('/api/v1/blog', blogRoutes);
 
 app.listen(PORT, () => {
   console.log(`🚀 API Gateway running on http://localhost:${PORT}`);
