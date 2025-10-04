@@ -41,7 +41,9 @@ export default function Header() {
     <header className="bg-gray-900 text-white">
       <nav className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Kobizo</h1>
+          <a href="/" className="flex items-center gap-3">
+            <img src="/logo.svg" alt="Kobizo Logo" className="h-8 w-32" />
+          </a>
           <div className="flex gap-6 items-center">
             <a href="/" className="hover:text-gray-300">
               Home

@@ -2,6 +2,8 @@
 
 Modern e-commerce platform with Next.js frontend, Express API gateway, and Directus headless CMS.
 
+![Kobizo Screenshot](docs/screenshot.png)
+
 ## Architecture
 
 ```mermaid

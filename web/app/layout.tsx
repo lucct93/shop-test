@@ -5,6 +5,9 @@ import Header from '@/components/Header';
 export const metadata: Metadata = {
   title: 'Kobizo Shop',
   description: 'E-commerce platform with products and blog',
+  icons: {
+    icon: '/favicon.svg',
+  },
 };
 
 export default function RootLayout({
