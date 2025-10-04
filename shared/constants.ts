@@ -1,0 +1,54 @@
+export const API_CONFIG = {
+  DEFAULT_PAGE: 1,
+  DEFAULT_LIMIT: 10,
+  MAX_LIMIT: 100,
+} as const;
+
+export const HTTP_STATUS = {
+  OK: 200,
+  CREATED: 201,
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  NOT_FOUND: 404,
+  INTERNAL_SERVER_ERROR: 500,
+} as const;
+
+export const ERROR_CODES = {
+  VALIDATION_ERROR: 'VALIDATION_ERROR',
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  INVALID_TOKEN: 'INVALID_TOKEN',
+  LOGIN_FAILED: 'LOGIN_FAILED',
+  SIGNUP_FAILED: 'SIGNUP_FAILED',
+  SERVER_MISCONFIGURED: 'SERVER_MISCONFIGURED',
+  FETCH_FAILED: 'FETCH_FAILED',
+  OUT_OF_STOCK: 'OUT_OF_STOCK',
+  CHECKOUT_FAILED: 'CHECKOUT_FAILED',
+  ORDER_NOT_FOUND: 'ORDER_NOT_FOUND',
+  ORDER_ALREADY_PROCESSED: 'ORDER_ALREADY_PROCESSED',
+  PAYMENT_FAILED: 'PAYMENT_FAILED',
+  NOT_FOUND: 'NOT_FOUND',
+} as const;
+
+export const ITEM_STATUS = {
+  PUBLISHED: 'published',
+  DRAFT: 'draft',
+} as const;
+
+export const PAYMENT_METHOD = {
+  CREDIT_CARD: 'credit_card',
+  DEBIT_CARD: 'debit_card',
+  PAYPAL: 'paypal',
+} as const;
+
+export const ORDER_STATUS = {
+  PENDING: 'pending',
+  COMPLETED: 'completed',
+  FAILED: 'failed',
+} as const;
+
+export const TEST_CARD = {
+  NUMBER: '4111111111111111',
+  HOLDER: 'Test User',
+  EXPIRY: '12/25',
+  CVV: '123',
+} as const;

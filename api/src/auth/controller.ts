@@ -1,82 +1,63 @@
 import { Request, Response } from 'express';
-import axios from 'axios';
-import { loginSchema, signupSchema } from '../../../shared/schemas';
 import { signToken } from '../utils/jwt';
 import { sendError } from '../utils/errors';
 import { config } from '../config';
-
-const DIRECTUS_URL = config.directusUrl;
+import { directusService } from '../services/directus.service';
+import { logger } from '../utils/logger';
+import { HTTP_STATUS, ERROR_CODES } from '../../../shared/constants';
 
 export const signup = async (req: Request, res: Response): Promise<void> => {
   try {
-    const validatedData = signupSchema.parse(req.body);
+    logger.info('Signup attempt', { email: req.body.email });
 
     if (!config.directusAdminEmail || !config.directusAdminPassword) {
+      logger.error('Admin credentials not configured');
       sendError(
         res,
-        500,
-        'SERVER_MISCONFIGURED',
+        HTTP_STATUS.INTERNAL_SERVER_ERROR,
+        ERROR_CODES.SERVER_MISCONFIGURED,
         'Admin credentials not configured'
       );
       return;
     }
 
-    const adminAuth = await axios.post(`${DIRECTUS_URL}/auth/login`, {
-      email: config.directusAdminEmail,
-      password: config.directusAdminPassword,
-    });
-
-    const adminToken = adminAuth.data.data.access_token;
-
-    const response = await axios.post(
-      `${DIRECTUS_URL}/users`,
-      {
-        email: validatedData.email,
-        password: validatedData.password,
-        first_name: validatedData.first_name,
-        last_name: validatedData.last_name,
-        role: null,
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${adminToken}`,
-        },
-      }
+    const adminToken = await directusService.authenticateAdmin(
+      config.directusAdminEmail,
+      config.directusAdminPassword
     );
 
-    res.status(201).json({
+    const user = await directusService.createUser(adminToken, {
+      email: req.body.email,
+      password: req.body.password,
+      first_name: req.body.first_name,
+      last_name: req.body.last_name,
+    });
+
+    logger.info('User created successfully', { userId: user.id });
+    res.status(HTTP_STATUS.CREATED).json({
       message: 'User created successfully',
-      user: {
-        id: response.data.data.id,
-        email: response.data.data.email,
-      },
+      user,
     });
   } catch (error) {
-    if (axios.isAxiosError(error)) {
-      const message =
-        error.response?.data?.errors?.[0]?.message || 'Signup failed';
-      sendError(res, 400, 'SIGNUP_FAILED', message);
-    } else {
-      sendError(res, 400, 'VALIDATION_ERROR', 'Invalid input data');
-    }
+    logger.error('Signup failed', error);
+    sendError(
+      res,
+      HTTP_STATUS.BAD_REQUEST,
+      ERROR_CODES.SIGNUP_FAILED,
+      'Signup failed',
+      error
+    );
   }
 };
 
 export const login = async (req: Request, res: Response): Promise<void> => {
   try {
-    const validatedData = loginSchema.parse(req.body);
+    logger.info('Login attempt', { email: req.body.email });
 
-    const response = await axios.post(`${DIRECTUS_URL}/auth/login`, {
-      email: validatedData.email,
-      password: validatedData.password,
-    });
-
-    const { access_token } = response.data.data;
-    const userResponse = await axios.get(`${DIRECTUS_URL}/users/me`, {
-      headers: { Authorization: `Bearer ${access_token}` },
-    });
-
-    const user = userResponse.data.data;
+    const { access_token, user } = await directusService.loginUser(
+      req.body.email,
+      req.body.password
+    );
 
     const token = signToken({
       userId: user.id,
@@ -91,6 +72,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
+    logger.info('Login successful', { userId: user.id });
     res.json({
       message: 'Login successful',
       user: {
@@ -101,15 +83,19 @@ export const login = async (req: Request, res: Response): Promise<void> => {
       },
     });
   } catch (error) {
-    if (axios.isAxiosError(error)) {
-      sendError(res, 401, 'LOGIN_FAILED', 'Invalid credentials');
-    } else {
-      sendError(res, 400, 'VALIDATION_ERROR', 'Invalid input data');
-    }
+    logger.error('Login failed', error);
+    sendError(
+      res,
+      HTTP_STATUS.UNAUTHORIZED,
+      ERROR_CODES.LOGIN_FAILED,
+      'Invalid credentials',
+      error
+    );
   }
 };
 
 export const logout = (_req: Request, res: Response): void => {
+  logger.info('User logout');
   res.clearCookie('token');
   res.json({ message: 'Logout successful' });
 };
@@ -118,7 +104,12 @@ export const me = async (req: Request, res: Response): Promise<void> => {
   try {
     const token = req.cookies.token;
     if (!token) {
-      sendError(res, 401, 'UNAUTHORIZED', 'Not authenticated');
+      sendError(
+        res,
+        HTTP_STATUS.UNAUTHORIZED,
+        ERROR_CODES.UNAUTHORIZED,
+        'Not authenticated'
+      );
       return;
     }
 
@@ -132,6 +123,12 @@ export const me = async (req: Request, res: Response): Promise<void> => {
       },
     });
   } catch (error) {
-    sendError(res, 401, 'INVALID_TOKEN', 'Invalid or expired token');
+    logger.error('Invalid token', error);
+    sendError(
+      res,
+      HTTP_STATUS.UNAUTHORIZED,
+      ERROR_CODES.INVALID_TOKEN,
+      'Invalid or expired token'
+    );
   }
 };

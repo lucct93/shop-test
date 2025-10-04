@@ -1,23 +1,43 @@
 import { Request, Response } from 'express';
-import axios from 'axios';
 import { sendError } from '../utils/errors';
-import { config } from '../config';
-
-const DIRECTUS_URL = config.directusUrl;
+import { directusService } from '../services/directus.service';
+import { logger } from '../utils/logger';
+import {
+  HTTP_STATUS,
+  ERROR_CODES,
+  API_CONFIG,
+} from '../../../shared/constants';
+import { ItemStatus } from '../../../shared/types';
 
 export const getProducts = async (
   req: Request,
   res: Response
 ): Promise<void> => {
   try {
-    const { page = '1', limit = '10', q, minPrice, maxPrice, status } = req.query;
+    const {
+      page = String(API_CONFIG.DEFAULT_PAGE),
+      limit = String(API_CONFIG.DEFAULT_LIMIT),
+      q,
+      minPrice,
+      maxPrice,
+      status,
+    } = req.query;
+
+    logger.info('Fetching products', {
+      page,
+      limit,
+      q,
+      minPrice,
+      maxPrice,
+      status,
+    });
 
     const filters: Record<string, unknown> = {};
 
     if (status) {
       filters.status = { _eq: status };
     } else {
-      filters.status = { _eq: 'published' };
+      filters.status = { _eq: ItemStatus.PUBLISHED };
       filters.stock_quantity = { _gt: 0 };
     }
 
@@ -33,27 +53,23 @@ export const getProducts = async (
       filters.price = { ...(filters.price as object), _lte: Number(maxPrice) };
     }
 
-    const response = await axios.get(`${DIRECTUS_URL}/items/products`, {
-      params: {
-        filter: filters,
-        page,
-        limit,
-        sort: '-id',
-      },
+    const { data, meta } = await directusService.getProducts({
+      page: Number(page),
+      limit: Number(limit),
+      filter: filters,
+      sort: '-id',
     });
 
-    res.json({
-      data: response.data.data,
-      meta: response.data.meta,
-    });
+    logger.info('Products fetched successfully', { count: data.length });
+    res.json({ data, meta });
   } catch (error) {
-    if (axios.isAxiosError(error)) {
-      const message =
-        error.response?.data?.errors?.[0]?.message ||
-        'Failed to fetch products';
-      sendError(res, 500, 'FETCH_FAILED', message);
-    } else {
-      sendError(res, 500, 'INTERNAL_ERROR', 'Internal server error');
-    }
+    logger.error('Failed to fetch products', error);
+    sendError(
+      res,
+      HTTP_STATUS.INTERNAL_SERVER_ERROR,
+      ERROR_CODES.FETCH_FAILED,
+      'Failed to fetch products',
+      error
+    );
   }
 };
