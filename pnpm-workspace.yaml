@@ -1,0 +1,5 @@
+packages:
+  - 'directus'
+  - 'api'
+  - 'web'
+  - 'shared'
