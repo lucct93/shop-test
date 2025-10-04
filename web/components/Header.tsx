@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import CartCount from './CartCount';
 import { useCartStore } from '@/lib/store';
 
@@ -42,7 +43,7 @@ export default function Header() {
       <nav className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           <a href="/" className="flex items-center gap-3">
-            <img src="/logo.svg" alt="Kobizo Logo" className="h-8 w-32" />
+            <Image src="/logo.svg" alt="Kobizo Logo" width={128} height={32} />
           </a>
           <div className="flex gap-6 items-center">
             <a href="/" className="hover:text-gray-300">

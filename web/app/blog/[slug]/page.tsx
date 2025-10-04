@@ -85,13 +85,10 @@ export default async function BlogPostPage({
         <time>{new Date(post.published_date).toLocaleDateString()}</time>
       </div>
 
-      <div className="prose prose-lg max-w-none">
-        {post.content.split('\n').map((paragraph: string, index: number) => (
-          <p key={index} className="mb-4">
-            {paragraph}
-          </p>
-        ))}
-      </div>
+      <div
+        className="prose prose-lg max-w-none"
+        dangerouslySetInnerHTML={{ __html: post.content }}
+      />
     </article>
   );
 }

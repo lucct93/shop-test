@@ -8,7 +8,6 @@ export default function CartCount() {
   const items = useCartStore((state) => state.items);
 
   useEffect(() => {
-    // Only update on client side to avoid hydration mismatch
     const total = items.reduce((sum, item) => sum + item.quantity, 0);
     setTotalItems(total);
   }, [items]);
