@@ -1,12 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-
-interface CartItem {
-  productId: number;
-  name: string;
-  price: number;
-  quantity: number;
-}
+import { CartItem } from '@kobizo/shared';
 
 interface CartStore {
   items: CartItem[];

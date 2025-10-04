@@ -38,3 +38,4 @@ pnpm-debug.log*
 .turbo
 .vercel
 api/tsconfig.tsbuildinfo
+web/tsconfig.tsbuildinfo
